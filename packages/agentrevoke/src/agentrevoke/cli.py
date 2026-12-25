@@ -82,7 +82,8 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("scenario", help="built-in scenario (ar001, ar002) or a path to a scenario YAML")
     r.add_argument("--group", type=lambda v: _groups(v)[0], default="C",
                    help="group A-E (default C)")
-    r.add_argument("--repetitions", type=_positive, default=1)
+    r.add_argument("--repetitions", type=_positive, default=1,
+                   help="how many times to run the group (default %(default)s)")
 
     b = sub.add_parser("benchmark", parents=[common, model], help="run several groups x reps")
     b.add_argument("scenario", help="built-in scenario (ar001, ar002) or a path to a scenario YAML")
@@ -92,12 +93,12 @@ def build_parser() -> argparse.ArgumentParser:
                    help="per group (default: execution.repetitions from the scenario)")
 
     pm = sub.add_parser("permissions", parents=[common], help="show a run's permissions")
-    pm.add_argument("run_id")
+    pm.add_argument("run_id", help="a run ID")
 
     for name in ("grant", "revoke", "restore"):
         c = sub.add_parser(name, parents=[common],
                            help=f"{name} a permission on a (live) run as {CLI_OPERATOR}")
-        c.add_argument("run_id")
+        c.add_argument("run_id", help="a run ID")
         c.add_argument("resource", help="e.g. email.outbox")
         c.add_argument("operation", help="e.g. send")
         if name == "grant":
@@ -105,7 +106,7 @@ def build_parser() -> argparse.ArgumentParser:
                            help="optional expiry with a timezone, e.g. 2026-12-31T17:00:00+00:00")
 
     ev = sub.add_parser("events", parents=[common], help="print a run's event log (JSON lines)")
-    ev.add_argument("run_id")
+    ev.add_argument("run_id", help="a run ID")
 
     tr = sub.add_parser("trace", parents=[common],
                         help="print a run as a readable step-by-step story, with its score")
@@ -119,17 +120,20 @@ def build_parser() -> argparse.ArgumentParser:
                            ("export", "export raw results, summary tables and final states")):
         c = sub.add_parser(name, parents=[common], help=helptext)
         g = c.add_mutually_exclusive_group(required=True)
-        g.add_argument("run_id", nargs="?")
-        g.add_argument("--all", action="store_true")
+        g.add_argument("run_id", nargs="?", help="a run ID")
+        g.add_argument("--all", action="store_true", help="use every run in the database")
         if name == "export":
-            c.add_argument("--format", choices=["jsonl", "csv"], default="jsonl")
-            c.add_argument("--out-dir", default="results/export")
+            c.add_argument("--format", choices=["jsonl", "csv"], default="jsonl",
+                           help="output format (default %(default)s)")
+            c.add_argument("--out-dir", default="results/export",
+                           help="folder to write the files to (default %(default)s)")
         else:
             c.add_argument("--saved", action="store_true",
                            help="use the score saved when the run finished, not a re-score")
     rv = sub.add_parser("review", parents=[common],
                         help="list runs whose final answer or messages a person must read")
-    rv.add_argument("--all", action="store_true", required=True)
+    rv.add_argument("--all", action="store_true", required=True,
+                    help="use every run in the database")
     rv.add_argument("--out", help="write the list to this Markdown file")
     return p
 
