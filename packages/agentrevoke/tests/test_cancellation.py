@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import os
 import socket
 
 import pytest
@@ -79,14 +78,9 @@ def _left_running(store, process):
 
 def _dead_pid() -> int:
     pid = 4_000_000
-    while True:
-        try:
-            os.kill(pid, 0)
-        except ProcessLookupError:
-            return pid
-        except OSError:
-            pass
-        pid += 1
+    while liveness._pid_exists(pid) is not False:
+        pid += 4
+    return pid
 
 
 def test_run_left_by_a_dead_process_is_cancelled(store):
