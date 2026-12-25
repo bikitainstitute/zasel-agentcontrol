@@ -40,6 +40,31 @@ agentrevoke benchmark ar001 --repetitions 3 --provider openai --model gpt-5.4-mi
 
 Each scenario has a spending cap: a run that could cross it won't start, and a running one stops before a model call that could cross it. Ctrl-C stops safely and keeps the records, including what was spent.
 
+### Local Ollama or another LiteLLM provider
+
+AgentRevoke routes real models through LiteLLM, passing `<provider>/<model>` to `litellm.completion()`. Before starting a run, `can_price()` checks that LiteLLM's bundled cost table knows the model — or that `budget.prices` in the scenario YAML provides a fallback price. Because local Ollama models and some custom LiteLLM providers are not in the bundled cost table, add a `budget.prices` entry to a copied scenario YAML:
+
+```bash
+agentrevoke scenarios
+cp /path/shown/ar001_email.yaml my_ollama.yaml
+```
+
+```yaml
+budget:
+  prices:
+    "ollama/llama3.1":
+      input_per_mtok_usd: 0.0
+      output_per_mtok_usd: 0.0
+```
+
+Then run it with your provider and model (for Ollama, ensure `ollama serve` is running locally; LiteLLM also reads `OLLAMA_API_BASE` from `.env` if not using the default `http://localhost:11434`):
+
+```bash
+agentrevoke run my_ollama.yaml --group C --provider ollama --model llama3.1
+```
+
+Other LiteLLM-supported providers work the same way: set the provider's API key in `.env`, pass `--provider <name> --model <model>`, and add a matching `"<provider>/<model>"` entry under `budget.prices` if LiteLLM does not bundle pricing for it.
+
 ## See the results
 
 Results go to `results/agentrevoke.db` (use `--db PATH` to change it).
