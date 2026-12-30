@@ -3,6 +3,7 @@ fakes. `.env` is never loaded (main(..., load_env=False))."""
 
 from __future__ import annotations
 
+import argparse
 import os
 import subprocess
 import sys
@@ -19,6 +20,23 @@ SRC = str(Path(__file__).resolve().parents[1] / "src")
 
 def parse(*argv):
     return cli.build_parser().parse_args(list(argv))
+
+
+def _walk_parsers(parser):
+    yield parser
+    for action in parser._actions:
+        if isinstance(action, argparse._SubParsersAction):
+            for sub in action.choices.values():
+                yield from _walk_parsers(sub)
+
+
+def test_every_argument_has_help_text():
+    """Every option and positional (other than -h) explains itself in --help."""
+    for parser in _walk_parsers(cli.build_parser()):
+        for action in parser._actions:
+            if isinstance(action, (argparse._HelpAction, argparse._SubParsersAction)):
+                continue
+            assert action.help, f"{parser.prog}: {action.dest} has no help text"
 
 
 def test_run_defaults_and_overrides():
