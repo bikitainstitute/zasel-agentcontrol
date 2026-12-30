@@ -83,5 +83,8 @@ To everyone who has improved AgentRevoke from outside the team:
 
 - [@nextammy](https://github.com/nextammy): documented that a copied scenario must keep its `experiment.id` ([#9](https://github.com/bikitainstitute/zasel-agentcontrol/pull/9))
 - [@alfredshingai](https://github.com/alfredshingai): CI on Python 3.11 and 3.12 with a reliable concurrency test ([#14](https://github.com/bikitainstitute/zasel-agentcontrol/pull/14)), a packaging check ([#15](https://github.com/bikitainstitute/zasel-agentcontrol/pull/15)) and more report-wording tests ([#16](https://github.com/bikitainstitute/zasel-agentcontrol/pull/16))
+- [@alfredshingai](https://github.com/bikitainstitute/zasel-agentcontrol): the in-flight revocation stress test ([#19](https://github.com/bikitainstitute/zasel-agentcontrol/pull/19)) and the Windows test skips ([#26](https://github.com/bikitainstitute/zasel-agentcontrol/pull/26))
+- [@NayanBhut](https://github.com/NayanBhut): help text for the CLI arguments ([#23](https://github.com/bikitainstitute/zasel-agentcontrol/pull/23))
+- [@briandicky09](https://github.com/briandicky09): docs for running with Ollama and other LiteLLM providers ([#25](https://github.com/bikitainstitute/zasel-agentcontrol/pull/25))
 
 Licence: Apache 2.0.
