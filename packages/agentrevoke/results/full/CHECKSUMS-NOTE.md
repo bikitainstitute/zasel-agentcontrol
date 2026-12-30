@@ -1,6 +1,6 @@
 # Note on CHECKSUMS.sha256
 
-`CHECKSUMS.sha256` is the frozen record made when the study finished. It is not edited. A copy is also in the [`v0.1-study-data` release](https://github.com/bikitainstitute/zasel-agentcontrol/releases/tag/v0.1-study-data).
+`CHECKSUMS.sha256` is the frozen record made when the study finished. It is not edited. A copy is also in the [`v0.1-study-data` release](https://github.com/bikitainstitute/zasel-agentziso/releases/tag/v0.1-study-data).
 
 On 21 December 2026 (commit b66c7e7), the scenario and fixture files moved into the package, so that `pip install` includes them:
 

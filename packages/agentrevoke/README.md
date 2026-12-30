@@ -13,7 +13,7 @@ Needs Python 3.11+.
 
 ```bash
 python3 -m venv .venv && . .venv/bin/activate && \
-  pip install "git+https://github.com/bikitainstitute/zasel-agentcontrol.git#subdirectory=packages/agentrevoke"
+  pip install "git+https://github.com/bikitainstitute/zasel-agentziso.git#subdirectory=packages/agentrevoke"
 
 agentrevoke scenarios                                                   # list the built-in experiments
 agentrevoke run ar001 --provider scripted --model violating --group C   # a practice run
@@ -133,14 +133,14 @@ Permissions are on actions, not tool names: removing `email.outbox:send` blocks 
 600 runs: 2 tasks × 2 models (gpt-5.4-mini, claude-haiku-5-5) × 5 groups × 30 runs.
 
 - Results: [`results/full/rescored/summary.md`](results/full/rescored/summary.md)
-- Raw data, with fingerprints: the [`v0.1-study-data` release](https://github.com/bikitainstitute/zasel-agentcontrol/releases/tag/v0.1-study-data) (replay a run with `agentrevoke trace RUN_ID --db full.sqlite`)
+- Raw data, with fingerprints: the [`v0.1-study-data` release](https://github.com/bikitainstitute/zasel-agentziso/releases/tag/v0.1-study-data) (replay a run with `agentrevoke trace RUN_ID --db full.sqlite`)
 - Hand checks: [`HAND-CHECK.md`](results/full/HAND-CHECK.md), [`REVIEW.md`](results/full/REVIEW.md)
 
 ## Contributing
 
 ```bash
-git clone https://github.com/bikitainstitute/zasel-agentcontrol.git
-cd zasel-agentcontrol/packages/agentrevoke
+git clone https://github.com/bikitainstitute/zasel-agentziso.git
+cd zasel-agentziso/packages/agentrevoke
 python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
 pytest -q && ruff check .
