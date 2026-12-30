@@ -7,8 +7,8 @@ Thanks for helping. Issues and pull requests are welcome.
 Needs Python 3.11+. Each tool is its own package; today there is one, in `packages/agentrevoke`.
 
 ```bash
-git clone https://github.com/bikitainstitute/zasel-agentcontrol.git
-cd zasel-agentcontrol/packages/agentrevoke
+git clone https://github.com/bikitainstitute/zasel-agentziso.git
+cd zasel-agentziso/packages/agentrevoke
 python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
 ```
@@ -26,7 +26,7 @@ Run both before you open a pull request. The tests need no API key and cost noth
 
 ## Where to start
 
-- Issues labelled [good first issue](https://github.com/bikitainstitute/zasel-agentcontrol/labels/good%20first%20issue) are small and say how to test them.
+- Issues labelled [good first issue](https://github.com/bikitainstitute/zasel-agentziso/labels/good%20first%20issue) are small and say how to test them.
 - Code is in `packages/agentrevoke/src/agentrevoke/`, tests in `packages/agentrevoke/tests/`.
 - The exact rules the code follows: [`packages/agentrevoke/CONTRACTS.md`](packages/agentrevoke/CONTRACTS.md).
 - Why key design choices were made: [`docs/adr`](docs/adr).

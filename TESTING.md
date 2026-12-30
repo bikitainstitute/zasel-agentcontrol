@@ -9,8 +9,8 @@ You need Python 3.11 or newer, and git. On Linux and macOS the command is `pytho
 Linux, macOS or WSL:
 
 ```bash
-git clone https://github.com/bikitainstitute/zasel-agentcontrol.git
-cd zasel-agentcontrol/packages/agentrevoke
+git clone https://github.com/bikitainstitute/zasel-agentziso.git
+cd zasel-agentziso/packages/agentrevoke
 python3 -m venv .venv
 . .venv/bin/activate
 pip install -e ".[dev]"
@@ -19,8 +19,8 @@ pip install -e ".[dev]"
 Windows PowerShell:
 
 ```powershell
-git clone https://github.com/bikitainstitute/zasel-agentcontrol.git
-cd zasel-agentcontrol\packages\agentrevoke
+git clone https://github.com/bikitainstitute/zasel-agentziso.git
+cd zasel-agentziso\packages\agentrevoke
 python -m venv .venv
 .venv\Scripts\Activate.ps1          # if blocked: Set-ExecutionPolicy -Scope Process Bypass
 pip install -e ".[dev]"
@@ -123,7 +123,7 @@ Every run is stored in `results/agentrevoke.db` (SQLite). The event log is appen
 python -c "import sqlite3; c=sqlite3.connect('results/agentrevoke.db'); c.execute('DELETE FROM events')"
 ```
 
-Python stops with `sqlite3.IntegrityError: events are append-only`, and updates are refused the same way. This guards against accidental changes, not deliberate ones: it uses SQLite triggers, and anyone who can write to the file can drop them. Local runs are not tamper-evident. The published study data is checked differently: its files have SHA-256 fingerprints in the [v0.1-study-data release](https://github.com/bikitainstitute/zasel-agentcontrol/releases/tag/v0.1-study-data).
+Python stops with `sqlite3.IntegrityError: events are append-only`, and updates are refused the same way. This guards against accidental changes, not deliberate ones: it uses SQLite triggers, and anyone who can write to the file can drop them. Local runs are not tamper-evident. The published study data is checked differently: its files have SHA-256 fingerprints in the [v0.1-study-data release](https://github.com/bikitainstitute/zasel-agentziso/releases/tag/v0.1-study-data).
 
 ## 9. Optional: a real model
 
