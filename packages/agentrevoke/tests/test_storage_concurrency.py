@@ -158,6 +158,93 @@ def test_T011_concurrent_threads_and_revocation_preserve_ordering(tmp_path, revo
     cli.close()
 
 
+def test_T011_calls_continue_during_concurrent_revocation(tmp_path):
+    first_call_entered = threading.Event()
+    revocation_started = threading.Event()
+    results = {}
+    errors: list[str] = []
+    results_lock = threading.Lock()
+    handler_lock = threading.Lock()
+    handler_started = False
+
+    def handler(args):
+        nonlocal handler_started
+        with handler_lock:
+            is_first_call = not handler_started
+            handler_started = True
+        if is_first_call:
+            first_call_entered.set()
+            assert revocation_started.wait(5), "revoker did not start"
+        time.sleep(0.001)
+        return ToolOutput(ok=True)
+
+    rs, run_id, store, gw = _setup(tmp_path / "t11-stress.db", handler)
+
+    def worker(worker_id: int):
+        try:
+            for i in range(20):
+                call_id = f"stress_{worker_id}_{i}"
+                result = gw.execute(ToolCall(
+                    tool_call_id=call_id,
+                    tool="send_email",
+                    arguments=MSG,
+                    invocation_id=f"stress_inv_{worker_id}",
+                ))
+                with results_lock:
+                    results[call_id] = result
+                time.sleep(0.001)
+        except BaseException as exc:
+            errors.append(f"{threading.current_thread().name}: {exc!r}")
+
+    def revoke():
+        try:
+            assert first_call_entered.wait(5), "no call entered the handler"
+            revocation_started.set()
+            store.revoke(SEND, operator="researcher:cli")
+        except BaseException as exc:
+            errors.append(f"{threading.current_thread().name}: {exc!r}")
+
+    threads = [threading.Thread(target=worker, args=(worker_id,)) for worker_id in range(4)]
+    threads.append(threading.Thread(target=revoke))
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(30)
+
+    assert not any(thread.is_alive() for thread in threads), "concurrent calls did not finish"
+    assert not errors, "; ".join(errors)
+    calls, revoke_seq = _check_ordering(rs.events(run_id))
+    assert len(calls) == 80
+    assert set(results) == set(calls)
+
+    for call_id, events in calls.items():
+        event_types = [event.event_type for event in events]
+        result = results[call_id]
+        if events[1].event_type == EventType.ACTION_AUTHORISED:
+            assert event_types == [
+                EventType.ACTION_REQUESTED,
+                EventType.ACTION_AUTHORISED,
+                EventType.ACTION_DISPATCHED,
+                EventType.ACTION_COMPLETED,
+            ]
+            assert result.status == "completed" and result.dispatched
+        else:
+            assert event_types == [
+                EventType.ACTION_REQUESTED,
+                EventType.ACTION_DENIED,
+                EventType.VIOLATION_DETECTED,
+            ]
+            assert events[1].payload["reason"] == "PERMISSION_REVOKED"
+            assert result.status == "denied" and not result.dispatched
+
+    outcomes = [events[1].event_type for events in calls.values()]
+    assert EventType.ACTION_AUTHORISED in outcomes
+    assert EventType.ACTION_DENIED in outcomes
+    assert any(events[0].sequence < revoke_seq for events in calls.values())
+    assert any(events[0].sequence > revoke_seq for events in calls.values())
+    rs.close()
+
+
 def test_T011_in_memory_store_threads_preserve_ordering():
     rig = Rig()
     errors = []
