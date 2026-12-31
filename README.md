@@ -1,4 +1,4 @@
-# ZASEL AgentControl
+# ZASEL AgenZiso
 
 [![ci](https://github.com/bikitainstitute/zasel-agentziso/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bikitainstitute/zasel-agentziso/actions/workflows/ci.yml)
 
